@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VILLAGIO Homestay Varkala - Private 3 BHK</title>
+<!-- Load Tailwind CSS from CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Load React, ReactDOM, and Babel for in-browser JSX compilation -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+/* Custom font import for aesthetics */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+body {
+font-family: 'Inter', sans-serif;
+scroll-behavior: smooth;
+}
+</style>
+</head>
+<body>
+<div id="root">
+<!-- React content will be rendered here -->
+</div>
+
+<script type="text/babel">
+    const { useState, useRef, useEffect, useCallback } = React;
+    const { createRoot } = ReactDOM;
+
+    // --- Constants & Data ---
+    const HOMESTAY_NAME = "VILLAGIO";
+    const INSTA_USERNAME = "villagiovarkala";
+    const INSTA_LINK = `https://www.instagram.com/${INSTA_USERNAME}`;
+    const WHATSAPP_NUMBER = "917012858551"; 
+    const CONTACT_NUMBER_DISPLAY = "+91 70128 58551";
+    const EMAIL = "Villagiovarkala@gmail.com";
+    const MAPS_LINK = "https://g.co/kgs/dMg1bcJ";
+
+    // --- Image File Names (These must be uploaded alongside this index.html) ---
+    const FACILITY_IMAGES = [
+        'D:\git ayi\WhatsApp Image 2025-09-28 at 09.01.15_799989c4.jpg',
+        'D:\git ayi\WhatsApp Image 2025-09-28 at 09.01.15_f876ddf6.jpg',
+        'D:\git ayi\WhatsApp Image 2025-09-28 at 09.01.16_efda088e.jpg',
+        'D:\git ayi\WhatsApp Image 2025-09-28 at 09.01.16_db970bc1.jpg'
+    ];
+
+    /**
+     * Helper function to create the WhatsApp link with booking details
+     */
+    const createWhatsAppBookingLink = (formData) => {
+        const message = `Booking Inquiry for ${HOMESTAY_NAME}:
+*Customer Details:*
+Name: ${formData.name}
+Age: ${formData.age}
+Phone: ${formData.phone}
+Address: ${formData.address}
+---
+*Please confirm availability and total price.*`;
+        return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    };
+
+    // --- Icon SVGs ---
+
+    // Instagram Icon
+    const InstagramIcon = (props) => (
+        <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+    );
+
+    // WhatsApp Icon
+    const WhatsAppIcon = (props) => (
+        <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 1.956.55 3.784 1.503 5.37l-1.003 3.63a.5.5 0 0 0 .615.615l3.63-1.003A9.957 9.957 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm4.332 14.888a.952.952 0 0 1-.68.32c-.17 0-.34-.05-.48-.15-1.12-.55-2.61-1.39-3.79-2.57-.4-.4-.82-1.01-.84-1.63-.02-.62.33-1.1.66-1.43.3-.3.6-.5.78-.7.21-.24.28-.52.12-.76-.16-.24-.54-.64-.72-.81-.17-.16-.38-.25-.63-.25-.19 0-.37.07-.54.21-.4.32-.82.72-1.22 1.15-1.1 1.25-.97 2.94-.43 4.07.13.29.3.56.51.81.75 1.08 1.19 2.1 2.5 2.76.22.11.45.16.69.16.27 0 .5-.07.7-.22.46-.35.83-.8.95-1.26.1-.38.08-.8-.06-1.16-.16-.4-.48-.65-.8-.79z"/></svg>
+    );
+
+    // Location Icon
+    const LocationIcon = (props) => (
+        <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    );
+
+    // SVG icons for Facility section
+    const HouseIcon = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12V3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9"/><path d="m2 22 10-10 10 10"/></svg>);
+    const AcIcon = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 10h14"/><path d="M20 16H8"/><path d="M4 6h16"/><path d="M6 14h16"/><path d="M12 2v4"/><path d="M12 18v4"/></svg>);
+    const ViewIcon = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 4.5a7.5 7.5 0 0 0-7.5 7.5c0 1.25.1 2.5.3 3.6A10 10 0 0 0 12 22c2.75 0 5-1.5 6.5-4"/><path d="M15 12h.01"/><path d="M12 12h.01"/><path d="M9 12h.01"/></svg>);
+    const AmenityIcon = (props) => (<svg {...props} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>);
+
+
+    /**
+     * Applies the requested "glassy transparent" style.
+     */
+    const GlassCard = ({ children, className = '' }) => (
+        <div className={`
+            bg-white/10 backdrop-blur-md shadow-2xl rounded-xl p-6 transition-all duration-300
+            hover:bg-white/20 ring-1 ring-inset ring-white/30
+            ${className}
+        `}>
+            {children}
+        </div>
+    );
+
+    /**
+     * Floating contact buttons (WhatsApp & Location)
+     */
+    const FloatingContacts = () => (
+        <div className="fixed bottom-6 right-6 flex flex-col space-y-4 z-50">
+            <a 
+                href={MAPS_LINK} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                title="View Location on Map"
+                className="w-14 h-14 flex items-center justify-center rounded-full text-white cursor-pointer transition-all duration-300 transform scale-100 hover:scale-110"
+                // Glassy style for the pin
+                style={{ 
+                    background: 'rgba(255, 255, 255, 0.15)', 
+                    backdropFilter: 'blur(8px)',
+                    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
+                    border: '1px solid rgba(255, 255, 255, 0.3)'
+                }}
+            >
+                <LocationIcon className="w-6 h-6" />
+            </a>
+            <a 
+                href={`https://wa.me/${WHATSAPP_NUMBER}`} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                title="Contact via WhatsApp for Booking"
+                className="w-14 h-14 flex items-center justify-center rounded-full text-white cursor-pointer transition-all duration-300 transform scale-100 hover:scale-110"
+                // Glassy style for the WhatsApp icon
+                style={{ 
+                    background: 'rgba(102, 187, 106, 0.7)', // Greenish tint for WhatsApp
+                    backdropFilter: 'blur(8px)',
+                    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.3)',
+                    border: '1px solid rgba(255, 255, 255, 0.3)'
+                }}
+            >
+                <WhatsAppIcon className="w-8 h-8" />
+            </a>
+        </div>
+    );
+
+    /**
+     * Main Navigation Header
+     */
+    const Header = () => {
+        const navItems = [
+            { name: "Home", href: "#home" },
+            { name: "Facility", href: "#facility" },
+            { name: "Booking / Contact", href: "#booking" },
+        ];
+        
+        const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+        const navLinkClasses = "px-4 py-2 rounded-full text-white text-sm font-medium transition-colors hover:bg-white/30";
+        const headerStyle = { 
+            background: 'rgba(0, 0, 0, 0.2)', 
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+        };
+
+        return (
+            <header 
+                className="sticky top-0 z-40 w-full" 
+                style={headerStyle}
+            >
+                <div className="container mx-auto px-4 sm:px-8">
+                    <div className="flex items-center justify-between h-16">
+                        {/* Logo/Name */}
+                        <a href="#home" className="text-2xl font-extrabold text-white tracking-widest">
+                            {HOMESTAY_NAME}
+                        </a>
+
+                        {/* Desktop Navigation */}
+                        <nav className="hidden md:flex space-x-2">
+                            {navItems.map((item) => (
+                                <a key={item.name} href={item.href} className={navLinkClasses}>
+                                    {item.name}
+                                </a>
+                            ))}
+                        </nav>
+
+                        {/* Mobile Menu Button */}
+                        <button 
+                            className="md:hidden text-white p-2 rounded-lg hover:bg-white/30"
+                            onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        >
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={isMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16m-7 6h7"}></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    {/* Mobile Navigation Dropdown */}
+                    {isMenuOpen && (
+                        <nav className="md:hidden pb-4 space-y-1">
+                            {navItems.map((item) => (
+                                <a 
+                                    key={item.name} 
+                                    href={item.href} 
+                                    onClick={() => setIsMenuOpen(false)}
+                                    className="block text-center text-white py-2 rounded-lg hover:bg-white/30 transition-colors"
+                                >
+                                    {item.name}
+                                </a>
+                            ))}
+                        </nav>
+                    )}
+                </div>
+            </header>
+        );
+    };
+
+    // --- Sections ---
+
+    /**
+     * Home Section
+     */
+    const HomeSection = () => (
+        <section id="home" className="relative h-screen flex items-center justify-center bg-gray-900 overflow-hidden">
+            {/* Background Image Placeholder */}
+            <div className="absolute inset-0 bg-cover bg-center opacity-70" style={{ 
+                backgroundImage: "url('https://placehold.co/1920x1080/0d9488/ffffff?text=Varkala+Villa+View')",
+                filter: 'brightness(0.7)'
+            }}></div>
+            
+            <div className="relative text-center p-8 max-w-4xl">
+                <h1 className="text-6xl md:text-8xl font-black text-white mb-4 tracking-tight leading-tight">
+                    <span className="block text-4xl md:text-6xl font-light">Welcome to</span>
+                    <span className="block text-teal-300 drop-shadow-lg">{HOMESTAY_NAME}</span>
+                </h1>
+                <p className="text-xl md:text-2xl text-white/90 font-light mb-8 italic">
+                    Your private 3BHK retreat nestled in the serene beauty of Varkala.
+                </p>
+                <a href="#booking" className="inline-block px-8 py-3 bg-teal-500 text-white font-bold text-lg rounded-full shadow-xl hover:bg-teal-600 transition-all duration-300 transform hover:scale-105">
+                    Book Your Stay Today
+                </a>
+
+                {/* Social Link at the bottom of the Home section */}
+                <div className="mt-12">
+                    <a 
+                        href={INSTA_LINK} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center space-x-2 text-white/90 hover:text-teal-300 transition-colors"
+                    >
+                        <InstagramIcon className="w-6 h-6 text-white" />
+                        <span className="text-lg font-medium">@{INSTA_USERNAME}</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    );
+
+    /**
+     * Image Gallery Component (Displays 4 uploaded images)
+     */
+    const ImageGallery = () => (
+        <div className="mt-16">
+            <h3 className="text-3xl font-bold text-center mb-8 text-teal-600 dark:text-teal-400">
+                Inside {HOMESTAY_NAME}
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {FACILITY_IMAGES.map((src, index) => (
+                    <div key={index} className="aspect-square overflow-hidden rounded-lg shadow-xl hover:shadow-2xl transition-shadow duration-300">
+                        <img 
+                            src={src} 
+                            alt={`Villa Interior Photo ${index + 1}`} 
+                            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105" 
+                            // Fallback in case the image doesn't load
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = 'https://placehold.co/800x600/cccccc/333333?text=Image+Not+Found';
+                            }}
+                        />
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+
+
+    /**
+     * Facility Section (Modern Grid Layout)
+     */
+    const FacilitySection = () => {
+        const facilities = [
+            { title: "3 BHK Private Villa", description: "Exclusive use of a spacious three-bedroom villa.", icon: <HouseIcon className="w-8 h-8 text-teal-400"/> },
+            { title: "AC & Non-AC Rooms", description: "Choose comfortable rooms with or without air conditioning.", icon: <AcIcon className="w-8 h-8 text-teal-400"/> },
+            { title: "Panoramic Views", description: "Enjoy breathtaking views of Varkala's natural landscape.", icon: <ViewIcon className="w-8 h-8 text-teal-400"/> },
+            { title: "Modern Amenities", description: "Equipped with essential and luxury modern comforts.", icon: <AmenityIcon className="w-8 h-8 text-teal-400"/> },
+        ];
+        
+        return (
+            <section id="facility" className="py-20 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-white">
+                <div className="container mx-auto px-4 max-w-6xl">
+                    <h2 className="text-4xl font-extrabold text-center mb-12">Our Facilities</h2>
+                    
+                    {/* Main Feature Grid (Selected area in screenshot) */}
+                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {facilities.map((f, index) => (
+                            <GlassCard key={index} className="!bg-white/95 dark:!bg-gray-700/70 text-center flex flex-col items-center p-8 shadow-xl">
+                                <div className="mb-4">{f.icon}</div>
+                                <h3 className="text-xl font-bold mb-2 text-teal-600 dark:text-teal-400">{f.title}</h3>
+                                <p className="text-gray-600 dark:text-gray-300">{f.description}</p>
+                            </GlassCard>
+                        ))}
+                    </div>
+
+                    {/* --- 4-Image Grid Insertion --- */}
+                    <ImageGallery />
+                    {/* ----------------------------- */}
+
+                    {/* Additional Information */}
+                    <div className="mt-16 text-center">
+                        <h3 className="text-2xl font-semibold mb-4 text-teal-600 dark:text-teal-400">Your Private Varkala Escape</h3>
+                        <p className="max-w-3xl mx-auto text-lg text-gray-700 dark:text-gray-300">
+                            {HOMESTAY_NAME} offers an exclusive, relaxing experience away from the crowds. As a **3BHK private villa**, you get the entire space to yourself, ensuring privacy and comfort. Enjoy different views depending on your room, including glimpses of the stunning Varkala scenery.
+                        </p>
+                        <p className="mt-4 italic text-sm text-red-500 dark:text-red-400">
+                            *Note: Price information is not listed here. Please use the booking form to inquire about rates and availability.*
+                        </p>
+                    </div>
+                </div>
+            </section>
+        );
+    };
+
+    /**
+     * Booking / Contact Section
+     */
+    const BookingSection = () => {
+        const initialFormState = { name: '', age: '', phone: '', address: '' };
+        const [formData, setFormData] = useState(initialFormState);
+        const [statusMessage, setStatusMessage] = useState({ type: '', message: '' });
+
+        const handleChange = (e) => {
+            setFormData({ ...formData, [e.target.name]: e.target.value });
+        };
+
+        const handleSubmit = (e) => {
+            e.preventDefault();
+
+            // Simple validation
+            if (!formData.name || !formData.phone) {
+                setStatusMessage({ type: 'error', message: 'Please fill in your Name and Phone Number.' });
+                return;
+            }
+
+            // Generate WhatsApp link
+            const whatsappLink = createWhatsAppBookingLink(formData);
+
+            // Open the link
+            window.open(whatsappLink, '_blank');
+            
+            // Show success message and reset form
+            setStatusMessage({ 
+                type: 'success', 
+                message: 'Inquiry prepared! Please confirm and send the message in WhatsApp to complete your booking request.' 
+            });
+            setFormData(initialFormState); 
+        };
+
+        return (
+            <section id="booking" className="py-20 bg-gray-900 text-white">
+                <div className="container mx-auto px-4 max-w-4xl">
+                    <h2 className="text-4xl font-extrabold text-center mb-12 text-teal-400">Booking & Contact</h2>
+                    
+                    <div className="grid md:grid-cols-2 gap-12">
+                        
+                        {/* Booking Form */}
+                        <GlassCard className="!bg-white/10 p-8">
+                            <h3 className="text-2xl font-bold mb-6">Send a Booking Inquiry</h3>
+                            
+                            {statusMessage.message && (
+                                <div className={`p-3 rounded-lg mb-4 text-sm font-medium ${
+                                    statusMessage.type === 'success' ? 'bg-green-600/70' : 'bg-red-600/70'
+                                }`}>
+                                    {statusMessage.message}
+                                </div>
+                            )}
+
+                            <form onSubmit={handleSubmit} className="space-y-4">
+                                <div>
+                                    <label htmlFor="name" className="block text-sm font-medium mb-1">Full Name *</label>
+                                    <input 
+                                        type="text" 
+                                        name="name" 
+                                        id="name" 
+                                        value={formData.name}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:ring-teal-400 focus:border-teal-400 text-white placeholder-gray-300 transition-colors"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="age" className="block text-sm font-medium mb-1">Age</label>
+                                    <input 
+                                        type="number" 
+                                        name="age" 
+                                        id="age" 
+                                        value={formData.age}
+                                        onChange={handleChange}
+                                        className="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:ring-teal-400 focus:border-teal-400 text-white placeholder-gray-300 transition-colors"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="phone" className="block text-sm font-medium mb-1">Phone Number (for WhatsApp) *</label>
+                                    <input 
+                                        type="tel" 
+                                        name="phone" 
+                                        id="phone" 
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:ring-teal-400 focus:border-teal-400 text-white placeholder-gray-300 transition-colors"
+                                        placeholder={CONTACT_NUMBER_DISPLAY}
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="address" className="block text-sm font-medium mb-1">Home Address / Location</label>
+                                    <textarea 
+                                        name="address" 
+                                        id="address" 
+                                        rows={3}
+                                        value={formData.address}
+                                        onChange={handleChange}
+                                        className="w-full p-3 rounded-lg bg-white/20 border border-white/30 focus:ring-teal-400 focus:border-teal-400 text-white placeholder-gray-300 transition-colors"
+                                    />
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    className="w-full py-3 mt-4 bg-teal-500 text-white font-bold text-lg rounded-lg shadow-lg hover:bg-teal-600 transition-all duration-300 transform hover:scale-[1.01]"
+                                >
+                                    Submit Booking via WhatsApp
+                                </button>
+                            </form>
+                        </GlassCard>
+
+                        {/* Contact Info & Map */}
+                        <GlassCard className="p-8">
+                            <h3 className="text-2xl font-bold mb-6">Direct Contact</h3>
+
+                            <div className="space-y-6">
+                                {/* WhatsApp Direct */}
+                                <a 
+                                    href={`https://wa.me/${WHATSAPP_NUMBER}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="flex items-center space-x-4 p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors"
+                                >
+                                    <WhatsAppIcon className="w-8 h-8 text-green-400" />
+                                    <div>
+                                        <p className="font-semibold">WhatsApp / Phone</p>
+                                        <p className="text-sm text-gray-300">{CONTACT_NUMBER_DISPLAY}</p>
+                                    </div>
+                                </a>
+
+                                {/* Email */}
+                                <a 
+                                    href={`mailto:${EMAIL}`} 
+                                    className="flex items-center space-x-4 p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors"
+                                >
+                                    <svg className="w-8 h-8 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                    <div>
+                                        <p className="font-semibold">Email Address</p>
+                                        <p className="text-sm text-gray-300">{EMAIL}</p>
+                                    </div>
+                                </a>
+
+                                {/* Location */}
+                                <div className="pt-4">
+                                    <h4 className="font-bold mb-2 flex items-center space-x-2">
+                                        <LocationIcon className="w-6 h-6 text-teal-400" />
+                                        <span>Our Location</span>
+                                    </h4>
+                                    <a 
+                                        href={MAPS_LINK} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="block text-teal-300 underline hover:text-teal-400"
+                                    >
+                                        View VILLAGIO on Google Maps (Varkala)
+                                    </a>
+                                    <div className="mt-4 aspect-video bg-gray-800 rounded-lg overflow-hidden">
+                                        {/* Placeholder for map iframe, actual iframe is blocked in this environment */}
+                                        <div className="w-full h-full flex items-center justify-center text-sm text-gray-500">
+                                            Map Preview Unavailable in Embed. Click link above.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </GlassCard>
+                    </div>
+                </div>
+            </section>
+        );
+    };
+
+    // --- Main App Component ---
+
+    const App = () => {
+        return (
+            <div className="min-h-screen font-sans antialiased bg-gray-900">
+                <Header />
+                <main className="pt-0">
+                    <HomeSection />
+                    <FacilitySection />
+                    <BookingSection />
+                </main>
+                <FloatingContacts />
+                <footer className="py-4 text-center text-xs text-gray-400 bg-gray-950">
+                    &copy; {new Date().getFullYear()} {HOMESTAY_NAME}. All rights reserved.
+                </footer>
+            </div>
+        );
+    };
+
+    // --- Render the App ---
+    const container = document.getElementById('root');
+    const root = createRoot(container);
+    root.render(<App />);
+
+</script>
+
+</body>
+</html>
